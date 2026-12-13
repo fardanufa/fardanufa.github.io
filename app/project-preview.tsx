@@ -68,7 +68,7 @@ export function ProjectPreview({ name, caption, ...image }: {
         <img {...image} loading="lazy" />
       </button>
       <figcaption>{caption}</figcaption>
-      <dialog ref={dialog} aria-label={`${name} screenshot`} onClose={() => pointers.current.clear()}>
+      <dialog ref={dialog} aria-label={`${name} screenshot`} data-lenis-prevent onClose={() => pointers.current.clear()}>
         <div className="viewer-tools">
           <span>{name}</span>
           <button type="button" aria-label="Zoom out" disabled={zoom <= 1} onClick={() => setScale(zoom - 0.5)}>−</button>

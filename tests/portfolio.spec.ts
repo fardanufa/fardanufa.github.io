@@ -19,6 +19,13 @@ test("theme persists and the contact links match the profile", async ({ page }) 
   await expect(page.locator("body")).toHaveAttribute("data-copied", "fardanufibri25@gmail.com");
 });
 
+test("the mouse wheel glides instead of jumping", async ({ page }) => {
+  await expect(page.locator("html")).toHaveClass(/lenis/);
+  await page.mouse.move(600, 400);
+  await page.mouse.wheel(0, 900);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+});
+
 test("pausing the marquee keeps focus when scrolled out of view", async ({ page }) => {
   const control = page.getByRole("button", { name: /technology marquee/ });
   await control.click();
@@ -45,6 +52,10 @@ test("wheel can pause, reveal on Enter and return automatically", async ({ page 
 
 test.describe("touch and reduced motion", () => {
   test.use({ hasTouch: true, reducedMotion: "reduce", viewport: { width: 390, height: 844 } });
+
+  test("native scrolling stays on touch screens and reduced motion", async ({ page }) => {
+    await expect(page.locator("html")).not.toHaveClass(/lenis/);
+  });
 
   test("the static reveal stays between the heading, nav and project link", async ({ page }) => {
     const wheel = page.locator(".ascii-screen");

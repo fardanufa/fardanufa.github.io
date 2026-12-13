@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { siteUrl } from "./site";
+import { SmoothScroll } from "./smooth-scroll";
 import "./globals.css";
 
 const title = "Fardanu Fibri Alfarizi — Software Developer";
@@ -35,7 +36,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body>{children}</body>
+      <body>
+        <SmoothScroll />
+        {children}
+      </body>
     </html>
   );
 }
