@@ -1,14 +1,19 @@
 import { ThemeToggle } from "./theme-toggle";
+import { ContactEmail } from "./contact-email";
 import { ProjectPreview } from "./project-preview";
 import { AsciiScene, TechMarquee } from "./visual-effects";
+
+const email = "fardanufibri25@gmail.com";
+const github = "https://github.com/fardanufa";
+const linkedin = "https://www.linkedin.com/in/fardanufa";
 
 const projects = [
   {
     name: "Banggala Stock",
     category: "Inventory management",
     stack: "React · TypeScript · Vite · Tailwind CSS · Supabase · PostgreSQL",
-    description: "At Kedai Kopi Banggala, a single drink can use several ingredients. Instead of asking staff to update each one by hand, Banggala Stock deducts the quantities in the recipe whenever they record a sale.",
-    detail: "If the connection drops mid-shift, staff with an active session can keep recording sales. The app queues those changes on the device and syncs them when the connection returns.",
+    description: "A single drink can use several ingredients. When staff record a sale, Banggala Stock deducts each ingredient according to the recipe. If the connection drops mid-shift, the app queues sales on the device until it can sync again.",
+    detail: "I added payment method and device session controls, and built tools for staff to edit the café’s public website and catalog.",
     preview: {
       src: "/banggala-stock.webp",
       width: 1440,
@@ -17,15 +22,16 @@ const projects = [
       caption: "Stock levels and weekly sales in local mode, using sample data.",
     },
     liveUrl: "https://stock-management-kedaikopibanggala.vercel.app",
+    linkLabel: "Staff sign-in",
     repo: "https://github.com/galapanuga/STOCK-MANAGEMENT-KEDAI-KOPI-BANGGALA",
   },
   {
     name: "NoteKu",
     category: "Web app / PWA",
     stack: "React · Vite · Supabase",
-    description: "When the Wi-Fi drops during a lecture, you can still edit and save your notes. NoteKu queues the changes on your device and syncs them to your account when you reconnect.",
+    description: "When the Wi-Fi drops during a lecture, you can still edit and save your notes. I built NoteKu’s offline sync to queue edits on the device and send them to Supabase when the connection returns.",
     preview: {
-      src: "/noteku-editor.png",
+      src: "/noteku-editor.webp",
       width: 1280,
       height: 1040,
       alt: "NoteKu editor showing a networking note and its Tersimpan lokal (saved locally) indicator.",
@@ -52,9 +58,9 @@ const projects = [
     name: "NGESREP",
     category: "Web app / PWA",
     stack: "HTML · JavaScript · Tailwind CSS · Express · Supabase",
-    description: "Students on a budget can search 15 recipes, filter by category, and check off ingredients as they cook. Sign in to sync favorites across devices and view them offline.",
+    description: "Students on a budget can search recipes and check off ingredients as they cook. I built the recipe management tools and added favorites that sync across devices and stay available offline.",
     preview: {
-      src: "/ngesrep.png",
+      src: "/ngesrep.webp",
       width: 1170,
       height: 844,
       alt: "NGESREP showing a drink search, the ingredient checklist for Wedang Jahe Serai, and kitchen tips.",
@@ -68,8 +74,16 @@ const projects = [
 export default function Home() {
   return (
     <main className="site-shell" id="home">
+      <a className="skip-link" href="#work">Skip to projects</a>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "Person",
+        name: "Fardanu Fibri Alfarizi",
+        jobTitle: "Software Developer",
+        sameAs: [github, linkedin],
+      }) }} />
       <nav className="nav" aria-label="Main navigation">
-        <a className="wordmark" href="#home" aria-label="Fardanu Fibri Alfarizi, home">
+        <a className="wordmark" href="#home" aria-label="FF // Fardanu Fibri Alfarizi, home">
           FF <span>//</span>
         </a>
         <div className="nav-links">
@@ -86,34 +100,31 @@ export default function Home() {
       </nav>
 
       <section className="hero">
-        <h1>
-          Fardanu
-          <br />
-          Fibri{" "}
-          <br />
-          Alfarizi.
-        </h1>
+        <div className="hero-intro">
+          <h1>Fardanu <br />Fibri <br />Alfarizi.</h1>
+          <p>Software Developer</p>
+        </div>
 
         <AsciiScene />
 
         <div className="hero-meta">
           <p>
-            Computer Engineering student building web applications for everyday problems.
+            Computer Engineering student focused on full-stack web development.
           </p>
           <span className="availability">Open to internships</span>
           <a className="hero-scroll" href="#work">
-            Selected work <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v13m-6-6 6 6 6-6" fill="none" stroke="currentColor" /></svg>
+            View projects <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v13m-6-6 6 6 6-6" fill="none" stroke="currentColor" /></svg>
           </a>
         </div>
       </section>
 
       <TechMarquee />
 
-      <section className="work section" id="work">
+      <section className="work section" id="work" tabIndex={-1} aria-labelledby="projects-title">
         <div className="section-heading">
-          <h2>Selected projects.</h2>
+          <h2 id="projects-title">Selected projects.</h2>
           <p>Business tools, offline-first apps, and websites.<br />
-            <a href="https://github.com/fardanufa" target="_blank" rel="noreferrer">View GitHub</a>
+            <a href={github} target="_blank" rel="noreferrer">View GitHub</a>
           </p>
         </div>
 
@@ -136,8 +147,9 @@ export default function Home() {
                 </div>
                 <span className="project-stack">{project.stack}</span>
                 <div className="project-links">
-                  <a href={project.liveUrl} target="_blank" rel="noreferrer" aria-label={`Visit website: ${project.name}`}>
-                    Visit website <span aria-hidden="true">↗</span>
+                  <a href={project.liveUrl} target="_blank" rel="noreferrer">
+                    {project.linkLabel ?? "Visit website"}<span className="sr-only">: {project.name}</span>
+                    <span aria-hidden="true">↗</span>
                   </a>
                   {project.repo && (
                     <a href={project.repo} target="_blank" rel="noreferrer" aria-label={`GitHub repository for ${project.name}`}>
@@ -154,34 +166,36 @@ export default function Home() {
       <section className="about section" id="about">
         <h2>About.</h2>
         <div className="about-body">
-          <p className="about-lede">Software from idea to working app.</p>
+          <p className="about-lede">What happens when the Wi-Fi drops?</p>
           <div className="about-copy">
             <p>
-              I’m a Computer Engineering student interested in how software solves everyday
-              problems. My projects range from an inventory system for a local coffee shop
-              to a note-taking app that works without an internet connection.
+              I’m Fardanu, a Computer Engineering student. A lecturer keeps talking when the
+              connection drops, and a café still needs to record sales. Those moments shape
+              how I build web apps, from what gets saved on the device to how it syncs later.
             </p>
-            <a href="mailto:fardanufibri25@gmail.com" className="text-link">
+            <a href={`mailto:${email}`} className="text-link">
               Get in touch <span aria-hidden="true">↗</span>
             </a>
+            <a href={linkedin} target="_blank" rel="noreferrer" className="text-link">LinkedIn <span aria-hidden="true">↗</span></a>
           </div>
         </div>
       </section>
 
       <footer className="footer" id="contact">
         <p>Open to internships and collaboration</p>
-        <a href="mailto:fardanufibri25@gmail.com" className="footer-cta">
+        <a href={`mailto:${email}`} className="footer-cta">
           Let’s build something useful.
         </a>
+        <ContactEmail email={email} />
         <div className="footer-bottom">
-          <a className="wordmark" href="#home" aria-label="Back to home">
+          <a className="wordmark" href="#home" aria-label="FF // Back to home">
             FF <span>//</span>
           </a>
           <span>© 2026 Fardanu Fibri Alfarizi</span>
-          <a href="https://github.com/fardanufa" target="_blank" rel="noreferrer">
+          <a href={github} target="_blank" rel="noreferrer">
             GitHub <span aria-hidden="true">↗</span>
           </a>
-          <a href="mailto:fardanufibri25@gmail.com">Email</a>
+          <a href={linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a>
         </div>
       </footer>
     </main>

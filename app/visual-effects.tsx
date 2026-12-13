@@ -19,15 +19,17 @@ const stack = [
 export function AsciiScene() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wheelRef = useRef<HTMLButtonElement>(null);
+  const pauseRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const wheel = wheelRef.current;
+    const pause = pauseRef.current;
     const canvas = canvasRef.current;
     const context = canvas?.getContext("2d");
     const hero = wheel?.closest(".hero");
-    const heading = hero?.querySelector("h1");
+    const heading = hero?.querySelector(".hero-intro");
     const meta = hero?.querySelector(".hero-meta");
-    if (!wheel || !canvas || !context || !hero || !heading || !meta) return;
+    if (!wheel || !canvas || !context || !hero || !heading || !meta || !pause) return;
 
     // Overlapping spheres form the rim, raised hub, spokes and eight handles.
     const step = Math.PI / 4;
@@ -73,6 +75,8 @@ export function AsciiScene() {
     let lastFrame = 0;
     let isVisible = false;
     const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let paused = false;
+    const staticMode = () => paused || motionPreference.matches;
 
     const readPalette = () => {
       const styles = getComputedStyle(document.documentElement);
@@ -88,13 +92,17 @@ export function AsciiScene() {
     const image = new Image();
     image.onload = () => {
       portrait = preparePortrait(image);
-      if (motionPreference.matches && sceneTime >= 0) draw();
+      if (staticMode() && sceneTime >= 0) draw();
     };
     image.onerror = () => {
       endScene();
       wheel.disabled = true;
+      wheel.setAttribute("aria-label", "ASCII wheel, portrait unavailable");
+      draw();
     };
-    image.src = "/mahoraga-frames.webp";
+    const loadPortrait = () => {
+      if (!image.src) image.src = "/mahoraga-frames.webp";
+    };
 
     const resize = () => {
       const bounds = wheel.getBoundingClientRect();
@@ -204,7 +212,7 @@ export function AsciiScene() {
     const endScene = () => {
       sceneTime = -1;
       delete wheel.dataset.active;
-      wheel.setAttribute("aria-label", "Reveal Mahoraga in ASCII");
+      if (!wheel.disabled) wheel.removeAttribute("aria-label");
     };
 
     const animate = (time: number) => {
@@ -233,7 +241,7 @@ export function AsciiScene() {
 
     const start = () => {
       if (!isVisible || document.hidden) return;
-      if (motionPreference.matches) {
+      if (staticMode()) {
         draw();
       } else if (!frame) {
         frame = window.requestAnimationFrame(animate);
@@ -266,14 +274,14 @@ export function AsciiScene() {
       pointerX = pointerY = 0;
     };
     const onPointer = (event: PointerEvent) => {
-      if (motionPreference.matches || event.pointerType === "touch") return;
+      if (staticMode() || event.pointerType === "touch") return;
       hovering = true;
       pointerX = event.offsetX / width - 0.5;
       pointerY = event.offsetY / height - 0.5;
     };
     const advanceWheel = () => {
       if (sceneTime >= 0) {
-        if (motionPreference.matches || sceneTime < 0.5 || sceneTime >= sceneEnd - 1) {
+        if (staticMode() || sceneTime < 0.5 || sceneTime >= sceneEnd - 1) {
           endScene();
           draw();
         } else {
@@ -281,13 +289,14 @@ export function AsciiScene() {
           sceneEnd = sceneTime + Math.min(1, sceneTime / 1.3);
         }
       } else {
+        loadPortrait();
         startAngle = angle;
         sceneEnd = 4.5;
-        sceneTime = motionPreference.matches ? 1.5 : 0;
+        sceneTime = staticMode() ? 1.5 : 0;
         wheel.dataset.active = "true";
         wheel.setAttribute("aria-label", "Return to the ASCII Dharma wheel");
         lastFrame = performance.now();
-        if (motionPreference.matches) draw();
+        if (staticMode()) draw();
       }
     };
     const onEscape = (event: KeyboardEvent) => {
@@ -296,6 +305,8 @@ export function AsciiScene() {
       draw();
     };
     document.addEventListener("keydown", onEscape);
+    wheel.addEventListener("focus", loadPortrait);
+    wheel.addEventListener("pointerenter", loadPortrait);
     wheel.addEventListener("click", advanceWheel);
     canvas.addEventListener("pointerenter", onPointer);
     canvas.addEventListener("pointermove", onPointer);
@@ -312,6 +323,17 @@ export function AsciiScene() {
       if (document.hidden) stop();
       else start();
     };
+    const togglePause = () => {
+      paused = !paused;
+      pause.setAttribute("aria-label", paused ? "Resume wheel animation" : "Pause wheel animation");
+      pause.dataset.paused = String(paused);
+      if (paused) stop();
+      else {
+        lastFrame = performance.now();
+        start();
+      }
+    };
+    pause.addEventListener("click", togglePause);
     const themeObserver = new MutationObserver(() => {
       palette = readPalette();
       draw();
@@ -332,6 +354,9 @@ export function AsciiScene() {
       image.onload = null;
       image.onerror = null;
       document.removeEventListener("keydown", onEscape);
+      pause.removeEventListener("click", togglePause);
+      wheel.removeEventListener("focus", loadPortrait);
+      wheel.removeEventListener("pointerenter", loadPortrait);
       wheel.removeEventListener("click", advanceWheel);
       canvas.removeEventListener("pointerenter", onPointer);
       canvas.removeEventListener("pointermove", onPointer);
@@ -343,10 +368,19 @@ export function AsciiScene() {
   }, []);
 
   return (
-    <button ref={wheelRef} className="ascii-screen" type="button" aria-label="Reveal Mahoraga in ASCII">
-      <canvas ref={canvasRef} className="ascii-canvas" aria-hidden="true" />
-      <span aria-hidden="true">[ Adapt ]</span>
-    </button>
+    <div className="ascii-stage">
+      <button ref={wheelRef} className="ascii-screen" type="button">
+        <canvas ref={canvasRef} className="ascii-canvas" aria-hidden="true" />
+        <span className="adapt-hint">[ <span>Click</span><span>Tap</span> to adapt ]</span>
+        <span className="sr-only">Reveal Mahoraga in ASCII</span>
+      </button>
+      <button ref={pauseRef} className="wheel-toggle" type="button" aria-label="Pause wheel animation">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
+          <path d="M4 3h3v12H4zm7 0h3v12h-3z" />
+          <path d="M4 2v14l11-7z" />
+        </svg>
+      </button>
+    </div>
   );
 }
 
@@ -405,17 +439,14 @@ export function TechMarquee() {
           ))}
         </div>
       </div>
-      {isMoving && (
-        <button
-          className="marquee-toggle"
-          type="button"
-          aria-pressed={isPaused}
-          aria-label={`${isPaused ? "Resume" : "Pause"} technology marquee`}
-          onClick={() => setIsPaused((paused) => !paused)}
-        >
-          {isPaused ? "Resume" : "Pause"}
-        </button>
-      )}
+      <button
+        className="marquee-toggle"
+        type="button"
+        aria-label={`${isPaused ? "Resume" : "Pause"} technology marquee`}
+        onClick={() => setIsPaused((paused) => !paused)}
+      >
+        {isPaused ? "Resume" : "Pause"}
+      </button>
       <span className="sr-only">{stack.map(({ name }) => name).join(", ")}.</span>
     </section>
   );

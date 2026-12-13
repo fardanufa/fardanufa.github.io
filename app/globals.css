@@ -84,6 +84,19 @@ a:hover {
   margin: auto;
 }
 
+.skip-link {
+  position: fixed;
+  top: 8px;
+  z-index: 2;
+  padding: 12px;
+  background: var(--background);
+  transform: translateY(-150%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
 .nav {
   min-height: 68px;
   display: flex;
@@ -188,7 +201,19 @@ a:hover {
   letter-spacing: -0.035em;
 }
 
+.hero-intro p {
+  margin: clamp(18px, 2.5vw, 40px) 0 0;
+  font-size: clamp(15px, 1.4vw, 21px);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+
+.ascii-stage {
+  position: relative;
+}
+
 .ascii-screen {
+  display: block;
   position: relative;
   width: min(100%, 68svh);
   aspect-ratio: 1;
@@ -201,6 +226,37 @@ a:hover {
   touch-action: manipulation;
 }
 
+.ascii-screen:disabled {
+  cursor: default;
+}
+
+.ascii-screen:disabled .adapt-hint {
+  display: none;
+}
+
+.wheel-toggle {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.wheel-toggle:hover {
+  color: var(--foreground);
+}
+
+.wheel-toggle:not([data-paused="true"]) path:last-child,
+.wheel-toggle[data-paused="true"] path:first-child {
+  display: none;
+}
+
 .ascii-canvas {
   position: absolute;
   left: 0;
@@ -210,27 +266,40 @@ a:hover {
   height: 100%;
 }
 
-.ascii-screen span {
+.adapt-hint {
   position: absolute;
-  top: 100%;
+  top: 99%;
   left: 50%;
   transform: translateX(-50%);
   color: var(--muted);
-  font: 11px var(--mono);
+  font: 12px var(--mono);
   text-transform: uppercase;
   letter-spacing: 0.08em;
+  white-space: nowrap;
   opacity: 0;
   transition: opacity 180ms ease-out;
   pointer-events: none;
 }
 
-.ascii-screen:not([data-active]):is(:hover, :focus-visible) span {
+.ascii-screen:not([data-active]):is(:hover, :focus-visible) .adapt-hint {
   opacity: 1;
 }
 
+.adapt-hint span:last-child {
+  display: none;
+}
+
 @media (hover: none) {
-  .ascii-screen:not([data-active]) span {
+  .ascii-screen:not([data-active]) .adapt-hint {
     opacity: 1;
+  }
+
+  .adapt-hint span:first-child {
+    display: none;
+  }
+
+  .adapt-hint span:last-child {
+    display: inline;
   }
 }
 
@@ -273,6 +342,7 @@ a:hover {
 
 .hero-scroll {
   white-space: nowrap;
+  text-decoration: underline;
 }
 
 .hero-scroll svg {
@@ -296,12 +366,13 @@ a:hover {
   flex: 1;
   min-width: 0;
   overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
 }
 
 .stack-marquee-track {
   display: flex;
   width: max-content;
-  animation: marquee-travel 54s linear infinite;
+  animation: marquee-travel 48s linear infinite;
   animation-play-state: paused;
 }
 
@@ -319,13 +390,13 @@ a:hover {
 .stack-marquee-item {
   position: relative;
   display: grid;
-  grid-template-rows: 48px auto;
+  grid-template-rows: 42px auto;
   justify-items: center;
   align-content: center;
   row-gap: 6px;
   min-width: 168px;
   padding: 8px 16px;
-  font-size: 11px;
+  font-size: 12px;
   text-align: center;
   white-space: nowrap;
 }
@@ -342,8 +413,8 @@ a:hover {
 }
 
 .stack-marquee-logo {
-  width: 48px;
-  height: 48px;
+  width: 42px;
+  height: 42px;
   flex: 0 0 auto;
   filter: var(--logo-filter);
 }
@@ -363,7 +434,7 @@ a:hover {
   padding: 0 10px;
   background: transparent;
   color: var(--muted);
-  font: 11px var(--mono);
+  font: 12px var(--mono);
   text-align: right;
   text-transform: uppercase;
   cursor: pointer;
@@ -530,26 +601,79 @@ a:hover {
   transform: scale(1.025);
 }
 
-.project-preview dialog {
-  background: var(--background);
-  color: var(--foreground);
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+.project-preview dialog[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  background: #111110;
+  color: #efeee9;
   border: none;
-  padding: 0 12px 12px;
-  cursor: zoom-out;
+  padding: 0;
 }
 
-.project-preview dialog::backdrop {
-  background: rgb(0 0 0 / 80%);
+.viewer-tools {
+  display: flex;
+  align-items: center;
+  padding: 6px clamp(10px, 2vw, 32px);
+  font-size: 14px;
 }
 
-.project-preview dialog button {
-  margin-left: auto;
+.viewer-tools span {
+  margin-right: auto;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.viewer-tools button {
+  min-width: 44px;
   min-height: 44px;
 }
 
-.project-preview dialog img {
-  max-height: 80svh;
-  object-fit: contain;
+.viewer-tools button:last-child {
+  margin-left: 12px;
+}
+
+.viewer-tools button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.viewer-tools button:enabled:hover {
+  text-decoration: underline;
+}
+
+.viewer-image {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+
+.viewer-image:active {
+  cursor: grabbing;
+}
+
+.project-preview dialog :focus-visible {
+  outline-color: #efeee9;
+  outline-offset: -3px;
+}
+
+.viewer-image img {
+  flex: none;
+  margin-block: auto;
 }
 
 .project-preview img {
@@ -562,7 +686,8 @@ a:hover {
 .project-preview figcaption {
   margin-top: 8px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 .project-heading,
@@ -635,7 +760,7 @@ a:hover {
 .project-stack,
 .project-links {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
   text-transform: uppercase;
 }
@@ -704,8 +829,12 @@ a:hover {
   margin-top: 18px;
   border-bottom: 1px solid var(--rule);
   color: var(--foreground);
-  font-size: 11px;
+  font-size: 12px;
   text-transform: uppercase;
+}
+
+.text-link + .text-link {
+  margin-left: 24px;
 }
 
 .footer {
@@ -722,7 +851,7 @@ a:hover {
 .footer-cta {
   display: block;
   max-width: 1150px;
-  margin: 0 0 74px;
+  margin: 0 0 32px;
   font-family: var(--display);
   font-size: clamp(48px, 9.5vw, 144px);
   font-weight: 400;
@@ -730,6 +859,33 @@ a:hover {
   letter-spacing: -0.035em;
   text-transform: uppercase;
   text-wrap: balance;
+}
+
+.contact-email {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  font-size: clamp(14px, 1.3vw, 20px);
+  margin-bottom: 40px;
+}
+
+.contact-email button {
+  border: 0;
+  min-height: 44px;
+  padding: 0;
+  background: transparent;
+  font: 12px var(--mono);
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: inherit;
+  cursor: pointer;
+}
+
+.contact-email [role="status"] {
+  font-size: 13px;
+  color: var(--muted);
 }
 
 .footer-bottom {
@@ -740,7 +896,7 @@ a:hover {
   border-top: 1px solid var(--rule);
   padding-top: 12px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   text-transform: uppercase;
 }
 
@@ -775,8 +931,14 @@ a:hover {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr auto;
     min-height: calc(100svh - 56px);
-    gap: 12px;
-    padding-top: 4svh;
+    gap: 20px;
+    padding-top: 3svh;
+  }
+
+  .hero-intro p {
+    text-align: center;
+    margin-top: 14px;
+    font-size: 13px;
   }
 
   .hero h1 {
@@ -795,7 +957,7 @@ a:hover {
   .hero-meta {
     grid-template-columns: 1fr auto;
     gap: 6px;
-    font-size: clamp(10px, 2.8vw, 12px);
+    font-size: clamp(11px, 3vw, 12px);
   }
 
   .hero-meta p {
@@ -820,7 +982,7 @@ a:hover {
     grid-template-rows: 40px auto;
     min-width: 144px;
     padding: 6px 12px;
-    font-size: 10px;
+    font-size: 11px;
   }
 
   .stack-marquee-logo {
@@ -838,7 +1000,7 @@ a:hover {
   }
 
   .section {
-    padding: 68px 0 76px;
+    padding: 48px 0 56px;
   }
 
   .section-heading {
@@ -852,7 +1014,7 @@ a:hover {
   }
 
   .project-list {
-    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
   }
 
   .project {
@@ -880,7 +1042,7 @@ a:hover {
   }
 
   .footer-cta {
-    margin-bottom: 54px;
+    margin-bottom: 24px;
     font-size: clamp(42px, 11vw, 82px);
   }
 
@@ -895,9 +1057,33 @@ a:hover {
   }
 }
 
+@media (max-width: 760px) and (max-height: 700px) {
+  .hero {
+    padding: 12px 0 4px;
+    row-gap: 14px;
+  }
+
+  .hero-intro p {
+    margin-top: 8px;
+  }
+
+  .hero-meta {
+    padding-top: 6px;
+    gap: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .wheel-toggle, .marquee-toggle {
+    display: none;
+  }
+
+  .stack-marquee-viewport {
+    mask-image: none;
   }
 
   .stack-marquee-track {

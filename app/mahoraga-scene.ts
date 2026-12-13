@@ -24,7 +24,7 @@ export function preparePortrait(image: HTMLImageElement) {
   return (ctx: CanvasRenderingContext2D, size: number, time: number, reveal: number,
     light: boolean, xOffset: number, yOffset: number, glint: number) => {
     const width = size * 614 / 820;
-    const cols = Math.min(160, Math.max(96, Math.round(width / 2.85)));
+    const cols = Math.min(160, Math.max(96, Math.round(width / 2.65)));
     const rows = Math.round(cols * 132 / 160);
     if (!samples || grid.width !== cols * framesAcross) {
       grid.width = cols * framesAcross;
@@ -37,7 +37,7 @@ export function preparePortrait(image: HTMLImageElement) {
     const frame = Math.min(framesAcross * framesDown - 1, Math.floor(time / 0.03));
     const start = Math.floor(frame / framesAcross) * rows * grid.width + frame % framesAcross * cols;
     const gold = light
-      ? `color-mix(in srgb, #784c00, #a06a0b ${glint * 100}%)`
+      ? `color-mix(in srgb, #896000, #ac7800 ${glint * 100}%)`
       : `color-mix(in srgb, #edba59, #fff6cd ${glint * 100}%)`;
     const colors = light ? ["#8b8882", "#4b4943", "#111110", gold] : ["#77746e", "#b8b6b0", "#efeee9", gold];
     ctx.save();
