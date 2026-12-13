@@ -6,10 +6,15 @@ Run `npm ci` and `npm run dev` to preview at http://localhost:3000.
 
 - `npm run typecheck`
 - `npm test` runs Playwright against the local server or starts it if needed. Use Microsoft Edge on Windows. On other platforms run `npx playwright install chromium` first.
-- `npm run build` then `npm start` serves the production build. Stop the dev server first if using the same port.
+
+## Build
+
+`npm run build` writes a static site to `out/` for GitHub Pages. Preview it with `npx serve out`. There is no `npm start` because the site is fully static.
 
 ## Publishing
 
-Set `SITE_URL` to the full public origin (including `https://`) before building. On Vercel the production hostname is used automatically unless overridden. This sets the canonical link, social image URLs and sitemap. Without a public origin the sitemap is empty and image previews use localhost.
+Pushing to `main` runs `.github/workflows/deploy.yml`, which builds with `SITE_URL=https://fardanufa.github.io` and publishes to GitHub Pages at https://fardanufa.github.io. Repository Settings → Pages → Source must be set to **GitHub Actions** once.
+
+`SITE_URL` sets the canonical link, social image URLs and sitemap, so change it in the workflow if the site moves to another origin. Without it the sitemap is empty and the metadata points at localhost.
 
 Edit contact links and project details in `app/page.tsx`. The social preview image is `public/portfolio.png` (1200 × 630).
